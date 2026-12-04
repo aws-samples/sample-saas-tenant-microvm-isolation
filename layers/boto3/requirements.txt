@@ -1,0 +1,4 @@
+# Bundled into a Lambda layer so control plane functions don't depend on the
+# runtime's built-in boto3 having the lambda-microvms client.
+boto3==1.44.10
+botocore==1.44.10

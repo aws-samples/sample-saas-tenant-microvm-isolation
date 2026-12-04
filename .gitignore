@@ -1,0 +1,14 @@
+.venv/
+node_modules/
+cdk.out/
+cdk.out.test/
+cdk.context.json
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+# Demo credentials written by scripts/demo_bootstrap.py
+.demo-users.json
+*.zip
+!tests/**/*.zip

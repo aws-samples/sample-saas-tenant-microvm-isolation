@@ -1,0 +1,2 @@
+# Platform-provided libraries available to tenant code at /opt/tenant-libs.
+boto3==1.44.10

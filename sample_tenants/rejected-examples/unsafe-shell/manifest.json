@@ -1,0 +1,5 @@
+{
+  "runtime": "python3.14",
+  "entrypoint": "handler.handle",
+  "timeoutSeconds": 5
+}

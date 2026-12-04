@@ -1,0 +1,42 @@
+{
+  "app": ".venv/bin/python app.py",
+  "watch": {
+    "include": ["**"],
+    "exclude": ["README.md", "cdk*.json", "**/__pycache__", "tests", ".venv", "docs"]
+  },
+  "context": {
+    "prefix": "saas-microvm",
+    "egressMode": "isolated",
+    "egressAllowedDomains": [],
+    "baseImageVersion": null,
+    "architecture": "ARM_64",
+    "tiers": {
+      "basic": { "memoryMiB": 1024, "maxIdleSeconds": 300, "suspendedSeconds": 3600, "autoResume": true },
+      "premium": { "memoryMiB": 4096, "maxIdleSeconds": 28800, "suspendedSeconds": 0, "autoResume": true }
+    },
+    "authTokenMinutes": 5,
+    "tenantCredentialSeconds": 900,
+    "reconcilerRateMinutes": 5,
+    "rotationLeadMinutes": 30,
+    "drainGraceSeconds": 120,
+    "maxCodeBundleMb": 50,
+    "logRetentionDays": 30,
+    "maxAzs": 2,
+    "enableImagePipeline": false,
+    "alarmEmail": null,
+    "retainData": false,
+
+    "@aws-cdk/aws-lambda:recognizeLayerVersion": true,
+    "@aws-cdk/core:checkSecretUsage": true,
+    "@aws-cdk/core:target-partitions": ["aws"],
+    "@aws-cdk/aws-iam:minimizePolicies": true,
+    "@aws-cdk/core:validateSnapshotRemovalPolicy": true,
+    "@aws-cdk/aws-s3:createDefaultLoggingPolicy": true,
+    "@aws-cdk/aws-s3:serverAccessLogsUseBucketPolicy": true,
+    "@aws-cdk/aws-ec2:restrictDefaultSecurityGroup": true,
+    "@aws-cdk/aws-kms:aliasNameRef": true,
+    "@aws-cdk/aws-lambda:useCdkManagedLogGroup": true,
+    "@aws-cdk/core:enableAdditionalMetadataCollection": false,
+    "@aws-cdk/core:defaultCrossStackReferences": "strong"
+  }
+}

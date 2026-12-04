@@ -1,0 +1,49 @@
+# Platform rules for tenant code. Kept in the repository (not fetched from the
+# Semgrep registry) so that every scan runs a known, reviewed rule set.
+rules:
+  - id: no-dynamic-code-execution
+    languages: [python]
+    severity: ERROR
+    message: Dynamic code execution (eval/exec/compile) is not allowed in tenant code.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+      - pattern: compile(...)
+
+  - id: no-subprocess-or-shell
+    languages: [python]
+    severity: ERROR
+    message: Tenant code may not start processes or run shell commands.
+    pattern-either:
+      - patterns:
+          - pattern: os.$FN(...)
+          - metavariable-regex:
+              metavariable: $FN
+              regex: ^(system|popen|fork|forkpty|exec\w*|spawn\w*|posix_spawn\w*)$
+      - pattern: subprocess.$F(...)
+      - pattern: pty.spawn(...)
+
+  - id: no-native-loading
+    languages: [python]
+    severity: ERROR
+    message: Loading native libraries at run time is not allowed.
+    pattern-either:
+      - pattern: ctypes.CDLL(...)
+      - pattern: ctypes.cdll.LoadLibrary(...)
+      - pattern: cffi.FFI(...)
+
+  - id: no-unsafe-deserialization
+    languages: [python]
+    severity: ERROR
+    message: Unsafe deserialization (pickle/marshal/yaml.load) is not allowed.
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+      - pattern: marshal.loads(...)
+      - pattern: yaml.load(...)
+
+  - id: no-instance-metadata
+    languages: [python]
+    severity: ERROR
+    message: Tenant code may not call instance metadata or link-local addresses.
+    pattern-regex: '169\.254\.\d+\.\d+|fd00:ec2::254'

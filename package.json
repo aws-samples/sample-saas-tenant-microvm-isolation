@@ -1,0 +1,8 @@
+{
+  "name": "sample-saas-tenant-microvm-isolation",
+  "private": true,
+  "description": "Pins the AWS CDK CLI used by this repository",
+  "devDependencies": {
+    "aws-cdk": "2.1149.0"
+  }
+}

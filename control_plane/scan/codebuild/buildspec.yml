@@ -1,0 +1,39 @@
+version: 0.2
+
+# Security scan for one tenant code bundle. The workflow passes:
+#   SOURCE_BUCKET, SOURCE_KEY, SOURCE_VERSION_ID, REPORT_KEY
+# The build never executes tenant code. It writes a JSON report to
+# s3://$SOURCE_BUCKET/$REPORT_KEY with "passed": true|false and exits 0, so the
+# workflow records the verdict. A non-zero exit means the scan itself broke.
+
+env:
+  shell: bash
+  variables:
+    # Pinned Amazon Inspector SBOM Generator. Version and SHA-256 (Linux ARM64)
+    # come from the "Previous versions of the Amazon Inspector SBOM Generator"
+    # page in the Amazon Inspector User Guide. To upgrade, change both together.
+    SBOMGEN_VERSION: "1.17.7"
+    SBOMGEN_SHA256: "566d8a2bbe6936e80cc60a36c630a3ae706ec9a2fba18f6c18a2c0588910b3fd"
+
+phases:
+  install:
+    commands:
+      - python3 -m venv /tmp/scan-venv
+      - /tmp/scan-venv/bin/pip install --quiet --no-cache-dir -r scanner-requirements.txt
+      - curl -sSfL -o /tmp/sbomgen.zip "https://amazon-inspector-sbomgen.s3.amazonaws.com/${SBOMGEN_VERSION}/linux/arm64/inspector-sbomgen.zip"
+      # Fail the build (and so the scan) if the binary isn't the reviewed version.
+      - echo "${SBOMGEN_SHA256}  /tmp/sbomgen.zip" | sha256sum -c -
+      - mkdir -p /tmp/sbomgen && unzip -q /tmp/sbomgen.zip -d /tmp/sbomgen
+      - SBOMGEN=$(find /tmp/sbomgen -type f -name inspector-sbomgen | head -1) && chmod +x "$SBOMGEN" && ln -sf "$SBOMGEN" /usr/local/bin/inspector-sbomgen
+      - inspector-sbomgen --version
+  build:
+    commands:
+      - |
+        if [ -n "$SOURCE_VERSION_ID" ]; then
+          aws s3api get-object --bucket "$SOURCE_BUCKET" --key "$SOURCE_KEY" --version-id "$SOURCE_VERSION_ID" /tmp/bundle.zip > /dev/null
+        else
+          aws s3api get-object --bucket "$SOURCE_BUCKET" --key "$SOURCE_KEY" /tmp/bundle.zip > /dev/null
+        fi
+      - mkdir -p /tmp/src && /tmp/scan-venv/bin/python -c "import zipfile; zipfile.ZipFile('/tmp/bundle.zip').extractall('/tmp/src')"
+      - /tmp/scan-venv/bin/python scan.py --source /tmp/src --rules semgrep-rules.yml --out /tmp/report.json
+      - aws s3 cp /tmp/report.json "s3://$SOURCE_BUCKET/$REPORT_KEY" --sse aws:kms --only-show-errors

@@ -1,0 +1,6 @@
+pytest==9.2.0
+moto[dynamodb,s3,secretsmanager]==5.2.6
+ruff==0.17.6
+bandit==1.9.4
+# Load test only (tests/load). Not needed for unit tests.
+locust==2.47.0

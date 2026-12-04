@@ -1,0 +1,27 @@
+[project]
+name = "sample-saas-tenant-microvm-isolation"
+version = "0.1.0"
+description = "Run untrusted tenant code in isolated AWS Lambda MicroVMs with AWS CDK"
+requires-python = ">=3.14"
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit", "tests/infra", "tests/integration"]
+markers = ["destructive: changes or deletes deployed tenant resources"]
+addopts = "-p no:cacheprovider"
+
+[tool.ruff]
+line-length = 160
+target-version = "py314"
+extend-exclude = ["cdk.out", "cdk.out.test", "node_modules", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE"]
+ignore = ["S101", "S104", "S105", "S106", "S108", "S310", "S603", "S607", "S404", "B008", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "B", "BLE"]
+"sample_tenants/**" = ["S", "BLE"]
+"scripts/**" = ["S", "E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["saas_shared", "agent", "infra"]
